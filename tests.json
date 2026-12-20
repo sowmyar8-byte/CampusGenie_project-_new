@@ -1,0 +1,162 @@
+[
+ {
+  "question": "What attendance percentage do I need to write the end semester exam?",
+  "answerable": true,
+  "expected_source": "dsu_mca_attendance_rules.txt"
+ },
+ {
+  "question": "What is an NE grade?",
+  "answerable": true,
+  "expected_source": "dsu_mca_attendance_rules.txt"
+ },
+ {
+  "question": "Can shortage of attendance be condoned and who approves it?",
+  "answerable": true,
+  "expected_source": "dsu_mca_attendance_rules.txt"
+ },
+ {
+  "question": "Which reasons are accepted for condonation of attendance?",
+  "answerable": true,
+  "expected_source": "dsu_mca_attendance_rules.txt"
+ },
+ {
+  "question": "I need leave for more than two weeks. What should I do?",
+  "answerable": true,
+  "expected_source": "dsu_mca_attendance_rules.txt"
+ },
+ {
+  "question": "What is the weightage of internal assessment and semester end exam?",
+  "answerable": true,
+  "expected_source": "dsu_mca_assessment_exams.txt"
+ },
+ {
+  "question": "What is the minimum percentage to pass a course?",
+  "answerable": true,
+  "expected_source": "dsu_mca_assessment_exams.txt"
+ },
+ {
+  "question": "How do I convert CGPA to percentage?",
+  "answerable": true,
+  "expected_source": "dsu_mca_assessment_exams.txt"
+ },
+ {
+  "question": "What grade do I get for 85 marks?",
+  "answerable": true,
+  "expected_source": "dsu_mca_assessment_exams.txt"
+ },
+ {
+  "question": "What is the minimum CGPA needed for the degree?",
+  "answerable": true,
+  "expected_source": "dsu_mca_assessment_exams.txt"
+ },
+ {
+  "question": "I got an F grade. What do I do?",
+  "answerable": true,
+  "expected_source": "dsu_mca_assessment_exams.txt"
+ },
+ {
+  "question": "Can I get a make-up exam if I miss the exam due to illness?",
+  "answerable": true,
+  "expected_source": "dsu_mca_assessment_exams.txt"
+ },
+ {
+  "question": "Until when can I drop a course?",
+  "answerable": true,
+  "expected_source": "dsu_mca_registration_progression.txt"
+ },
+ {
+  "question": "What does the W grade mean?",
+  "answerable": true,
+  "expected_source": "dsu_mca_registration_progression.txt"
+ },
+ {
+  "question": "When does the odd semester run?",
+  "answerable": true,
+  "expected_source": "dsu_mca_registration_progression.txt"
+ },
+ {
+  "question": "What happens if I fail a course four times?",
+  "answerable": true,
+  "expected_source": "dsu_mca_registration_progression.txt"
+ },
+ {
+  "question": "Are mobile phones allowed in the exam hall?",
+  "answerable": true,
+  "expected_source": "dsu_code_of_conduct.txt"
+ },
+ {
+  "question": "What happens if I do not pay my fees on time?",
+  "answerable": true,
+  "expected_source": "dsu_code_of_conduct.txt"
+ },
+ {
+  "question": "What is the anti ragging helpline number?",
+  "answerable": true,
+  "expected_source": "dsu_code_of_conduct.txt"
+ },
+ {
+  "question": "What is the eligibility for MCA admission?",
+  "answerable": true,
+  "expected_source": "dsu_mca_admission_eligibility.txt"
+ },
+ {
+  "question": "Who is eligible for lateral entry into MCA?",
+  "answerable": true,
+  "expected_source": "dsu_mca_admission_eligibility.txt"
+ },
+ {
+  "question": "Which subjects are in the third semester of MCA?",
+  "answerable": true,
+  "expected_source": "dsu_mca_curriculum.txt"
+ },
+ {
+  "question": "What are the elective options in the fourth semester?",
+  "answerable": true,
+  "expected_source": "dsu_mca_curriculum.txt"
+ },
+ {
+  "question": "How many credits is the dissertation?",
+  "answerable": true,
+  "expected_source": "dsu_mca_curriculum.txt"
+ },
+ {
+  "question": "How many students can the library seat at a time?",
+  "answerable": true,
+  "expected_source": "dsu_library_and_contacts.txt"
+ },
+ {
+  "question": "What is the Registrar office phone number?",
+  "answerable": true,
+  "expected_source": "dsu_library_and_contacts.txt"
+ },
+ {
+  "question": "Where is the DSU main campus?",
+  "answerable": true,
+  "expected_source": "dsu_library_and_contacts.txt"
+ },
+ {
+  "question": "What is the hostel curfew time?",
+  "answerable": false,
+  "expected_source": null
+ },
+ {
+  "question": "What is the yearly MCA tuition fee?",
+  "answerable": false,
+  "expected_source": null
+ },
+ {
+  "question": "What is the average placement package?",
+  "answerable": false,
+  "expected_source": null
+ },
+ {
+  "question": "What is the campus Wi-Fi password?",
+  "answerable": false,
+  "expected_source": null
+ },
+ {
+  "question": "Who won the cricket world cup?",
+  "answerable": false,
+  "expected_source": null
+ }
+]

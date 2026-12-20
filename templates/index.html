@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusGenie · DSU Student Assistant</title>
+<style>
+:root{--bg:#fff;--side:#f7f7fb;--ink:#1f2330;--mute:#737891;--line:#e3e5ef;--card:#fff;--hover:#eceefa;--p:#5b5bf0;--p2:#8b5cf6;--user:#eef0ff;--shadow:0 2px 10px rgba(30,30,80,.06);--c-high-bg:#e6f8ed;--c-high-ink:#137333;--c-high-bd:#a3e6be;--c-med-bg:#fef7e0;--c-med-ink:#b06000;--c-med-bd:#f9da8b;--c-low-bg:#fce8e6;--c-low-ink:#c5221f;--c-low-bd:#f6aea9}
+:root[data-theme=dark]{--bg:#12141c;--side:#0d0f15;--ink:#e9ebf7;--mute:#8d93ad;--line:#272b3a;--card:#181b26;--hover:#1e2230;--user:#232850;--shadow:none;--c-high-bg:#12281a;--c-high-ink:#4ade80;--c-high-bd:#1b4d2e;--c-med-bg:#2a200a;--c-med-ink:#fbbf24;--c-med-bd:#4d3b14;--c-low-bg:#2a1215;--c-low-ink:#f87171;--c-low-bd:#4d1d24}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12141c;--side:#0d0f15;--ink:#e9ebf7;--mute:#8d93ad;--line:#272b3a;--card:#181b26;--hover:#1e2230;--user:#232850;--shadow:none;--c-high-bg:#12281a;--c-high-ink:#4ade80;--c-high-bd:#1b4d2e;--c-med-bg:#2a200a;--c-med-ink:#fbbf24;--c-med-bd:#4d3b14;--c-low-bg:#2a1215;--c-low-ink:#f87171;--c-low-bd:#4d1d24}}
+* {box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+/* sidebar */
+aside{width:280px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px;gap:12px;flex:none;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:4px 6px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;color:#fff;font-size:18px}
+.new{display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600;box-shadow:var(--shadow)}
+.new:hover{border-color:var(--p)}
+.search{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);outline:0;font-size:13px}
+#hist{flex:1;overflow-y:auto;margin:0 -6px;padding:0 6px}
+.grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
+.item{display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;font-size:14px;cursor:pointer;border:1px solid transparent}
+.item:hover{background:var(--hover)}.item.on{background:var(--hover);border-color:var(--line)}
+.item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .del{opacity:0;border:0;background:none;color:var(--mute);padding:2px 6px;border-radius:6px}.item:hover .del{opacity:1}.del:hover{color:#e5484d}
+.sfoot{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--mute)}
+.sfoot button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;text-align:left}
+/* main */
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.top h2{margin:0;font-size:15px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--mute)}
+.burger{display:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
+#scroll{flex:1;overflow-y:auto}
+.col{max-width:780px;margin:0 auto;padding:24px 20px}
+.msg{display:flex;gap:14px;margin-bottom:26px}
+.av{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:16px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff}
+.msg.user{justify-content:flex-end}.msg.user .av{display:none}
+.msg.user .body{background:var(--user);border:1px solid var(--line);border-radius:16px;padding:10px 16px;max-width:80%}
+.body{min-width:0;line-height:1.65;font-size:15px}.msg.bot .body{flex:1}
+.body p{margin:0 0 10px}.body p:last-child{margin:0}.body ul{margin:4px 0 10px;padding-left:22px}.body li{margin:4px 0}
+.acts{display:flex;gap:6px;margin-top:10px}
+.acts button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:4px 9px;font-size:12px;color:var(--mute)}
+.acts button:hover{background:var(--hover);color:var(--ink)}.acts .on{border-color:var(--p);color:var(--p)}
+.srcs{margin-top:12px;display:grid;gap:8px}
+.src{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.src b{font-size:13px;display:block}.src b .pg{font-weight:400;color:var(--mute);font-size:12px;margin-left:4px}.src a{font-size:12px;color:var(--p);text-decoration:none}.src small{display:block;margin-top:4px;color:var(--mute);font-size:12px;line-height:1.45}
+.lab{font-size:12px;color:var(--mute);margin-top:12px;font-weight:600}
+.fu-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fu-chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:.15s;box-shadow:var(--shadow);text-align:left}
+.fu-chip:hover{border-color:var(--p);color:var(--p);background:var(--hover);transform:translateY(-1px)}
+.fu-chip:active{transform:translateY(0)}
+.cal-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cal-grp{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;transition:.15s}
+.cal-grp:hover{border-color:var(--p);transform:translateY(-1px)}
+.cal-btn{border:0;background:transparent;padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:.15s}
+.cal-btn:hover{color:var(--p);background:var(--hover)}
+.cal-btn .cal-sub{font-weight:400;color:var(--mute);font-size:11px}
+.cal-btn-ics{border-left:1px solid var(--line);padding:6px 9px;color:var(--mute);font-size:11.5px}
+.cal-btn-ics:hover{color:var(--p);background:var(--hover)}
+.lang-picker{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;box-shadow:var(--shadow)}
+.lang-btn{border:0;background:transparent;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:600;color:var(--mute);cursor:pointer;transition:.15s}
+.lang-btn:hover{color:var(--ink)}
+.lang-btn.on{background:var(--hover);color:var(--p)}
+.meta{font-size:11px;color:var(--mute);margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge-conf{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;text-transform:capitalize;line-height:1.4}
+.conf-high{background:var(--c-high-bg);color:var(--c-high-ink);border:1px solid var(--c-high-bd)}
+.conf-medium{background:var(--c-med-bg);color:var(--c-med-ink);border:1px solid var(--c-med-bd)}
+.conf-low{background:var(--c-low-bg);color:var(--c-low-ink);border:1px solid var(--c-low-bd)}
+.dots{display:inline-flex;gap:4px;padding:8px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+/* welcome */
+.hero{text-align:center;padding:48px 0 24px}.hero .logo{width:60px;height:60px;font-size:32px;border-radius:18px;margin:0 auto 16px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:0;color:var(--mute)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.card{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);transition:.15s}
+.card:hover{border-color:var(--p);transform:translateY(-2px)}.card b{display:block;font-size:13px;color:var(--p);margin-bottom:4px}.card span{font-size:14px}
+/* composer */
+.comp{padding:0 20px 14px}.box{max-width:780px;margin:0 auto;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:flex-end;gap:8px;box-shadow:var(--shadow)}
+.box:focus-within{border-color:var(--p)}
+textarea{flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font:inherit;font-size:15px;max-height:140px;padding:9px 0}
+#mic{width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:16px}#mic.on{background:#e5484d;color:#fff;border-color:#e5484d}
+#go{width:38px;height:38px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-size:18px}
+#go:disabled{opacity:.4;cursor:not-allowed}
+.note{max-width:780px;margin:8px auto 0;text-align:center;font-size:11.5px;color:var(--mute)}
+/* KB button & drawer */
+.kb-top-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 12px;font-weight:600;color:var(--ink);box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+.kb-top-btn:hover{border-color:var(--p);color:var(--p);background:var(--hover)}
+.kb-side-btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;text-align:left;font-weight:600;color:var(--ink);width:100%;cursor:pointer;display:flex;align-items:center;gap:6px}
+.kb-side-btn:hover{border-color:var(--p);color:var(--p);background:var(--hover)}
+.kb-modal{position:fixed;inset:0;z-index:900;display:flex;justify-content:flex-end}
+.kb-modal[hidden]{display:none}
+.kb-backdrop{position:fixed;inset:0;background:rgba(10,12,20,.48);backdrop-filter:blur(3px);animation:fadeIn .2s}
+.kb-drawer{position:relative;z-index:901;width:440px;max-width:100%;height:100%;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,.15);animation:slideIn .25s ease-out}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.kb-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--side)}
+.kb-title-grp{display:flex;align-items:center;gap:12px}
+.kb-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;color:#fff;font-size:18px}
+.kb-head h3{margin:0;font-size:16px;font-weight:700}
+.kb-head p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+.kb-close{border:1px solid var(--line);background:var(--card);border-radius:8px;width:32px;height:32px;display:grid;place-items:center;color:var(--mute);font-size:14px;cursor:pointer}
+.kb-close:hover{color:var(--ink);border-color:var(--p)}
+.kb-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:20px}
+.kb-alert{padding:10px 14px;border-radius:10px;font-size:12.5px;line-height:1.45}
+.kb-alert[hidden]{display:none}
+.kb-alert.success{background:var(--c-high-bg);color:var(--c-high-ink);border:1px solid var(--c-high-bd)}
+.kb-alert.error{background:var(--c-low-bg);color:var(--c-low-ink);border:1px solid var(--c-low-bd)}
+.kb-admin-row{display:flex;flex-direction:column;gap:6px;background:var(--side);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kb-admin-row[hidden]{display:none}
+.kb-admin-row label{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.kb-admin-row input{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink);outline:0}
+.kb-admin-row input:focus{border-color:var(--p)}
+.kb-section{display:flex;flex-direction:column;gap:10px}
+.kb-sec-header{display:flex;align-items:center;justify-content:space-between}
+.kb-sec-title{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.kb-refresh-btn{border:0;background:transparent;color:var(--p);font-size:12px;font-weight:600;padding:2px 6px;border-radius:6px;cursor:pointer}
+.kb-refresh-btn:hover{background:var(--hover)}
+.kb-dropzone{border:2px dashed var(--line);border-radius:14px;background:var(--card);padding:20px 16px;text-align:center;cursor:pointer;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:8px}
+.kb-dropzone:hover,.kb-dropzone.dragover{border-color:var(--p);background:var(--hover)}
+.kb-drop-icon{font-size:26px}
+.kb-drop-text{display:flex;flex-direction:column;gap:3px}
+.kb-drop-main{font-size:13.5px;font-weight:600;color:var(--ink)}
+.kb-drop-hint{font-size:11.5px;color:var(--mute)}
+.kb-file-info{display:flex;align-items:center;gap:8px;background:var(--hover);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--p);max-width:100%}
+.kb-file-info[hidden]{display:none}
+.kb-file-info span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.kb-file-info button{border:0;background:transparent;color:var(--mute);font-weight:bold;cursor:pointer;padding:0 2px}
+.kb-file-info button:hover{color:#e5484d}
+.kb-upload-btn{width:100%;border:0;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;font-size:13.5px;box-shadow:var(--shadow);cursor:pointer}
+.kb-upload-btn:hover:not(:disabled){opacity:.95}
+.kb-upload-btn:disabled{opacity:.4;cursor:not-allowed}
+.kb-upload-status{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);padding:4px 2px}
+.kb-upload-status[hidden]{display:none}
+.kb-doc-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto}
+.kb-doc-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);background:var(--card);border-radius:12px;box-shadow:var(--shadow)}
+.kb-doc-icon{font-size:18px;flex:none}
+.kb-doc-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.kb-doc-name{font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-doc-sub{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.kb-chunk-badge{background:var(--hover);border:1px solid var(--line);border-radius:999px;padding:1px 6px;font-size:10.5px;font-weight:500;color:var(--ink)}
+.kb-del-btn{border:0;background:transparent;color:var(--mute);width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:14px;cursor:pointer}
+.kb-del-btn:hover{color:#e5484d;background:var(--hover)}
+.kb-empty{text-align:center;padding:24px 0;font-size:12.5px;color:var(--mute)}
+@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%)}aside.open{transform:none}.burger{display:block}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><div class="logo">🎓</div>CampusGenie</div>
+  <button class="new" id="new">＋ New chat</button>
+  <input class="search" id="search" placeholder="Search chats...">
+  <div id="hist"></div>
+  <div class="sfoot">
+    <button id="open-kb-side" class="kb-side-btn">📚 Knowledge Base</button>
+    <button id="theme">🌓 Switch theme</button>
+    <button id="clear">🗑 Clear all history</button>
+    <div>Answers come from DSU documents. History is saved only in this browser.</div>
+  </div>
+</aside>
+<main>
+  <div class="top"><button class="burger" id="burger">☰</button><h2 id="title">New chat</h2><div class="lang-picker" id="lang-picker" title="Language selection"><button type="button" class="lang-btn on" data-lang="en">EN</button><button type="button" class="lang-btn" data-lang="kn">ಕನ್ನಡ</button><button type="button" class="lang-btn" data-lang="hi">हिन्दी</button></div><span class="badge">Hybrid RAG · DSU MCA documents</span><button id="open-kb" class="kb-top-btn" title="Open Knowledge Base">📚 Docs</button></div>
+  <div id="scroll"><div class="col" id="col"></div></div>
+  <div class="comp">
+    <div class="box"><textarea id="q" rows="1" maxlength="500" placeholder="Ask about attendance, exams, grading, courses, library..."></textarea><button id="mic" title="Voice input" type="button">🎤</button><button id="go" title="Send">➤</button></div>
+    <div class="note">CampusGenie can make mistakes. Verify important decisions with your department or the latest official circular.</div>
+  </div>
+</main>
+
+<div id="kb-modal" class="kb-modal" hidden>
+  <div class="kb-backdrop" id="kb-backdrop"></div>
+  <div class="kb-drawer" role="dialog" aria-modal="true" aria-labelledby="kb-heading">
+    <div class="kb-head">
+      <div class="kb-title-grp">
+        <div class="kb-icon">📚</div>
+        <div>
+          <h3 id="kb-heading">Knowledge Base</h3>
+          <p id="kb-summary">Loading documents...</p>
+        </div>
+      </div>
+      <button class="kb-close" id="kb-close" title="Close drawer">✕</button>
+    </div>
+    <div class="kb-body">
+      <div id="kb-alert" class="kb-alert" hidden></div>
+
+      <div id="kb-admin-row" class="kb-admin-row" hidden>
+        <label for="kb-token">Admin Token</label>
+        <input type="password" id="kb-token" placeholder="Enter ADMIN_TOKEN to upload/delete">
+      </div>
+
+      <div class="kb-section">
+        <div class="kb-sec-title">Upload New Document</div>
+        <div class="kb-dropzone" id="kb-dropzone">
+          <input type="file" id="kb-file" accept=".pdf,.txt,.md" hidden>
+          <div class="kb-drop-icon" id="kb-drop-icon">📤</div>
+          <div class="kb-drop-text" id="kb-drop-text">
+            <span class="kb-drop-main">Click or drop document here</span>
+            <span class="kb-drop-hint">Supports PDF, TXT, MD (max 50 MB)</span>
+          </div>
+          <div id="kb-file-info" class="kb-file-info" hidden>
+            <span id="kb-file-name"></span>
+            <button type="button" id="kb-file-clear" title="Remove selected file">✕</button>
+          </div>
+        </div>
+        <button id="kb-upload-btn" class="kb-upload-btn" disabled>Upload & Index</button>
+        <div id="kb-upload-status" class="kb-upload-status" hidden>
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span id="kb-status-text">Uploading & indexing (running OCR if scanned)...</span>
+        </div>
+      </div>
+
+      <div class="kb-section">
+        <div class="kb-sec-header">
+          <div class="kb-sec-title">Indexed Documents</div>
+          <button id="kb-refresh" class="kb-refresh-btn" type="button" title="Refresh document list">↻ Refresh</button>
+        </div>
+        <div id="kb-doc-list" class="kb-doc-list">
+          <div class="kb-empty">Loading documents...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id),KEY='cg_chats_v2';
+const CARDS=[["Attendance","What attendance do I need for the end semester exam?"],["Condonation","What reasons are accepted for attendance condonation?"],["Grading","How do I convert CGPA to percentage?"],["Courses","Which subjects are in the third semester of MCA?"]];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let chats=[],cur=null,busy=false;
+try{chats=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(chats))}catch(e){}};
+const th=(()=>{try{return localStorage.getItem('cg_theme')}catch(e){}})();if(th)document.documentElement.dataset.theme=th;
+function md(t){let o='',l=false;for(const x of esc(t).split('\n')){const m=x.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);
+ if(m){if(!l){o+='<ul>';l=true}o+='<li>'+m[1]+'</li>'}else{if(l){o+='</ul>';l=false}if(x.trim())o+='<p>'+x+'</p>'}}
+ if(l)o+='</ul>';return o.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function renderSide(){const f=$('search').value.toLowerCase(),h=$('hist');h.innerHTML='';
+ const day=864e5,now=new Date().setHours(0,0,0,0),G={Today:[],Yesterday:[],Earlier:[]};
+ chats.filter(c=>c.title.toLowerCase().includes(f)).forEach(c=>(c.created>=now?G.Today:c.created>=now-day?G.Yesterday:G.Earlier).push(c));
+ for(const[g,a]of Object.entries(G)){if(!a.length)continue;h.insertAdjacentHTML('beforeend',`<div class="grp">${g}</div>`);
+  a.forEach(c=>{const d=document.createElement('div');d.className='item'+(c.id===cur?' on':'');d.innerHTML=`<span>${esc(c.title)}</span><button class="del" title="Delete">✕</button>`;
+   d.onclick=()=>{cur=c.id;render();$('side').classList.remove('open')};
+   d.querySelector('.del').onclick=e=>{e.stopPropagation();chats=chats.filter(x=>x.id!==c.id);if(cur===c.id)cur=null;save();render()};h.appendChild(d)})}}
+function msgEl(m,ci,mi){const e=document.createElement('div');e.className='msg '+m.role;
+ if(m.role==='user'){e.innerHTML=`<div class="body">${esc(m.content)}</div>`;return e}
+ let s='';if(m.sources&&m.sources.length)s=`<div class="lab">📄 Sources</div><div class="srcs">`+m.sources.map(x=>{
+  const isPdf=x.file&&String(x.file).toLowerCase().endsWith('.pdf');
+  const pg=(x.page&&x.page>1)||isPdf?` <span class="pg">(p. ${esc(x.page||1)})</span>`:'';
+  return `<div class="src"><b>${esc(x.title)}${pg}</b>`+
+   (x.url&&x.url.startsWith('http')?`<a href="${esc(x.url.split(' and ')[0])}" target="_blank" rel="noopener">Open official source ↗</a>`:'')+
+   `<small>${esc(x.snippet)}</small></div>`;
+ }).join('')+`</div>`;
+ let fu='';if(m.followups&&Array.isArray(m.followups)&&m.followups.length){
+  fu=`<div class="fu-list">`+m.followups.map(q=>`<button type="button" class="fu-chip" data-q="${esc(q)}"><span>${esc(q)}</span></button>`).join('')+`</div>`;
+ }
+ let dl='';if(m.deadlines&&Array.isArray(m.deadlines)&&m.deadlines.length){
+  dl=`<div class="cal-list">`+m.deadlines.map(d=>{
+   const u=`/calendar.ics?title=${encodeURIComponent(d.title)}&date=${encodeURIComponent(d.date)}&description=${encodeURIComponent(d.description)}`;
+   const gcal=d.gcal_url || `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(d.title)}&dates=${encodeURIComponent(d.date.replace(/-/g,''))}/${encodeURIComponent(d.date.replace(/-/g,''))}&details=${encodeURIComponent(d.description)}`;
+   return `<div class="cal-grp"><a class="cal-btn" href="${esc(gcal)}" target="_blank" rel="noopener" title="Add to Google Calendar"><span>📅 Add to Google Calendar (${esc(d.display_date)})</span><span class="cal-sub">${esc(d.title)}</span></a><a class="cal-btn cal-btn-ics" href="${u}" download="${esc(d.title)}.ics" title="Download .ics for Outlook / Apple Calendar"><span>⬇ .ics</span></a></div>`;
+  }).join('')+`</div>`;
+ }
+ let confBadge='';
+ if(m.confidence&&m.confidence!=='none'){
+  const c=String(m.confidence).toLowerCase();
+  if(['high','medium','low'].includes(c)){
+   confBadge=`<span class="badge-conf conf-${esc(c)}">${esc(c)} confidence</span>`;
+  }
+ }
+ const metaParts=[m.rewritten?'🔎 Understood as: '+esc(m.rewritten):'',m.meta?esc(m.meta):'',confBadge].filter(Boolean);
+ const metaHtml=metaParts.join(' · ');
+ e.innerHTML=`<div class="av">🎓</div><div class="body">${md(m.content)}${s}${dl}${fu}<div class="acts"><button data-a="copy">Copy</button><button data-a="tts" title="Listen to answer">🔊 Listen</button><button data-a="up" class="${m.fb==='up'?'on':''}">👍</button><button data-a="down" class="${m.fb==='down'?'on':''}">👎</button></div>${metaHtml?`<div class="meta">${metaHtml}</div>`:''}</div>`;
+ e.querySelector('.acts').onclick=ev=>{const btn=ev.target.closest('button');if(!btn)return;const a=btn.dataset.a;if(!a)return;
+  if(a==='copy'){navigator.clipboard&&navigator.clipboard.writeText(m.content);btn.textContent='Copied ✓'}
+  else if(a==='tts'){toggleTTS(m.content,m.lang||curLang,btn)}
+  else{m.fb=m.fb===a?null:a;save();fetch('/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:m.q||'',answer:m.content,vote:m.fb||'none'})}).catch(()=>{});render(true)}};
+ const fuList=e.querySelector('.fu-list');
+ if(fuList){
+  fuList.onclick=ev=>{
+   const btn=ev.target.closest('.fu-chip');
+   if(!btn)return;
+   const q=btn.dataset.q;
+   if(q){$('q').value=q;autosize();send(q)}
+  }
+ }
+ return e}
+function render(keep){const c=chats.find(x=>x.id===cur),col=$('col'),sc=$('scroll').scrollTop;col.innerHTML='';$('title').textContent=c?c.title:'New chat';
+ if(!c){col.innerHTML=`<div class="hero"><div class="logo">🎓</div><h1>How can I help you today?</h1><p>Ask me about DSU MCA rules, exams, grading, courses and the library.</p></div><div class="cards"></div>`;
+  CARDS.forEach(([t,q])=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<b>${t}</b><span>${esc(q)}</span>`;b.onclick=()=>send(q);col.querySelector('.cards').appendChild(b)})}
+ else c.messages.forEach((m,i)=>col.appendChild(msgEl(m)));
+ renderSide();$('scroll').scrollTop=keep?sc:1e9}
+async function send(text){text=text.trim();if(!text||busy)return;busy=true;$('go').disabled=true;
+ let c=chats.find(x=>x.id===cur);if(!c){c={id:Date.now(),title:text.length>42?text.slice(0,42)+'…':text,created:Date.now(),messages:[]};chats.unshift(c);cur=c.id}
+ const hist=c.messages.slice(-6).filter(m=>{
+  const cnt=String(m.content||'').trim();
+  return !cnt.startsWith('⚠️') && !cnt.startsWith('Service error:') && !cnt.startsWith('Local Ollama service');
+ }).map(m=>({role:m.role==='bot'?'assistant':'user',content:m.content}));
+ c.messages.push({role:'user',content:text});save();$('q').value='';autosize();render();
+ const w=document.createElement('div');w.className='msg bot';w.innerHTML='<div class="av">🎓</div><div class="body"><span class="dots"><i></i><i></i><i></i></span></div>';
+ $('col').appendChild(w);const body=w.querySelector('.body');$('scroll').scrollTop=1e9;
+ const m={role:'bot',content:'',q:text};let txt='';
+ try{const r=await fetch('/ask_stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,history:hist,lang:curLang})});
+  if(!r.ok||!r.body)throw new Error('bad response');
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  while(true){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split('\n\n');buf=parts.pop();
+   for(const p of parts){if(!p.startsWith('data: '))continue;const ev=JSON.parse(p.slice(6));
+    if(ev.event==='token'){txt+=ev.data;body.innerHTML=(m.rewritten?`<div class="meta" style="margin-bottom:8px">🔎 Understood as: ${esc(m.rewritten)}</div>`:'')+md(txt);$('scroll').scrollTop=1e9}
+    else if(ev.event==='rewrite'||ev.type==='rewrite'){const rw=ev.question||(typeof ev.data==='object'?(ev.data.question||ev.data):ev.data);m.rewritten=rw;if(txt||rw){body.innerHTML=`<div class="meta" style="margin-bottom:8px">🔎 Understood as: ${esc(rw)}</div>`+md(txt)}}
+    else if(ev.event==='done'){Object.assign(m,{content:ev.data.answer,sources:ev.data.sources,rewritten:m.rewritten||ev.data.rewritten,meta:ev.data.latency_s+'s'+(ev.data.abstained?' · no matching document found':''),confidence:ev.data.confidence,followups:ev.data.followups,deadlines:ev.data.deadlines,lang:ev.data.lang||curLang})}
+    else if(ev.event==='error'){m.content='⚠️ '+ev.data}}}
+  if(!m.content)m.content=txt||'⚠️ No response.'}
+ catch(e){m.content=m.content||'⚠️ Could not reach the server.'}
+ c.messages.push(m);save();busy=false;$('go').disabled=false;render();$('q').focus()}
+function autosize(){const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,140)+'px'}
+$('q').addEventListener('input',autosize);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send($('q').value)}});
+$('go').onclick=()=>send($('q').value);
+$('new').onclick=()=>{cur=null;render();$('q').focus();$('side').classList.remove('open')};
+$('search').oninput=renderSide;$('burger').onclick=()=>$('side').classList.toggle('open');
+$('clear').onclick=()=>{if(confirm('Delete all saved chats in this browser?')){chats=[];cur=null;save();render()}};
+$('theme').onclick=()=>{const d=document.documentElement,dark=getComputedStyle(d).getPropertyValue('--bg').trim()==='#12141c';d.dataset.theme=dark?'light':'dark';try{localStorage.setItem('cg_theme',d.dataset.theme)}catch(e){}};
+let curLang=(()=>{try{return localStorage.getItem('cg_lang')}catch(e){}})()||'en';
+if(!['en','kn','hi'].includes(curLang))curLang='en';
+
+function setLang(l){
+ curLang=['en','kn','hi'].includes(l)?l:'en';
+ try{localStorage.setItem('cg_lang',curLang)}catch(e){}
+ document.querySelectorAll('.lang-btn').forEach(b=>{b.classList.toggle('on',b.dataset.lang===curLang)});
+ const placeholders={
+  en:'Ask about attendance, exams, grading, courses, library...',
+  kn:'ಹಾಜರಾತಿ, ಪರೀಕ್ಷೆಗಳು, ಗ್ರೇಡಿಂಗ್, ಕೋರ್ಸ್‌ಗಳ ಬಗ್ಗೆ ಕೇಳಿ...',
+  hi:'उपस्थिति, परीक्षा, ग्रेडिंग, पाठ्यक्रम के बारे में पूछें...'
+ };
+ $('q').placeholder=placeholders[curLang]||placeholders.en;
+ if(window._speechRec){window._speechRec.lang={en:'en-IN',kn:'kn-IN',hi:'hi-IN'}[curLang]||'en-IN'}
+}
+document.querySelectorAll('.lang-btn').forEach(btn=>{btn.onclick=()=>setLang(btn.dataset.lang)});
+setLang(curLang);
+
+let currentTtsBtn=null;
+function toggleTTS(text,lang,btn){
+ if(!('speechSynthesis' in window))return;
+ if(window.speechSynthesis.speaking){
+  window.speechSynthesis.cancel();
+  if(currentTtsBtn)currentTtsBtn.textContent='🔊 Listen';
+  if(currentTtsBtn===btn){currentTtsBtn=null;return}
+ }
+ const clean=String(text||'').replace(/[*#_`~>]/g,'').replace(/https?:\/\/\S+/g,'').trim();
+ if(!clean)return;
+ const u=new SpeechSynthesisUtterance(clean);
+ const langTag={en:'en-IN',kn:'kn-IN',hi:'hi-IN'}[lang]||'en-IN';
+ u.lang=langTag;
+ const voices=window.speechSynthesis.getVoices();
+ const v=voices.find(x=>x.lang===langTag||x.lang.startsWith(langTag.slice(0,2)));
+ if(v)u.voice=v;
+ currentTtsBtn=btn;
+ btn.textContent='⏹ Stop';
+ u.onend=()=>{btn.textContent='🔊 Listen';if(currentTtsBtn===btn)currentTtsBtn=null};
+ u.onerror=()=>{btn.textContent='🔊 Listen';if(currentTtsBtn===btn)currentTtsBtn=null};
+ window.speechSynthesis.speak(u);
+}
+
+(()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('mic');if(!SR){b.style.display='none';return}
+ const r=new SR();r.lang={en:'en-IN',kn:'kn-IN',hi:'hi-IN'}[curLang]||'en-IN';r.interimResults=true;let on=false;
+ window._speechRec=r;
+ r.onresult=e=>{$('q').value=Array.from(e.results).map(x=>x[0].transcript).join('');autosize()};
+ r.onend=()=>{on=false;b.classList.remove('on')};
+ b.onclick=()=>{if(on)r.stop();else{try{r.lang={en:'en-IN',kn:'kn-IN',hi:'hi-IN'}[curLang]||'en-IN';r.start();on=true;b.classList.add('on')}catch(e){}}}})();
+render();
+
+// Knowledge Base Management
+let kbDocs=[],kbSelectedFile=null;
+function showKbAlert(msg,type='success'){
+  const el=$('kb-alert');
+  el.className='kb-alert '+type;
+  el.textContent=msg;
+  el.hidden=false;
+  setTimeout(()=>{el.hidden=true;},5500);
+}
+function getAdminToken(){
+  const inp=$('kb-token');
+  return (inp?inp.value.trim():'')||sessionStorage.getItem('cg_admin_token')||'';
+}
+function saveAdminToken(tok){
+  if(tok)try{sessionStorage.setItem('cg_admin_token',tok)}catch(e){}
+}
+async function loadDocuments(){
+  $('kb-doc-list').innerHTML='<div class="kb-empty">Loading documents...</div>';
+  try{
+    const r=await fetch('/documents');
+    if(!r.ok)throw new Error('Failed to load documents');
+    const d=await r.json();
+    kbDocs=d.documents||[];
+    $('kb-admin-row').hidden=!d.admin_required;
+    const savedToken=sessionStorage.getItem('cg_admin_token')||'';
+    if(savedToken&&$('kb-token'))$('kb-token').value=savedToken;
+    $('kb-summary').textContent=`${d.total_documents||kbDocs.length} files · ${d.total_chunks||0} chunks`;
+    renderDocList();
+  }catch(e){
+    $('kb-doc-list').innerHTML=`<div class="kb-empty" style="color:var(--c-low-ink)">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+function renderDocList(){
+  const list=$('kb-doc-list');
+  list.innerHTML='';
+  if(!kbDocs.length){
+    list.innerHTML='<div class="kb-empty">No documents found in data/</div>';
+    return;
+  }
+  kbDocs.forEach(doc=>{
+    const icon=doc.ext==='.pdf'?'📑':'📄';
+    const item=document.createElement('div');
+    item.className='kb-doc-item';
+    item.innerHTML=`<div class="kb-doc-icon">${icon}</div><div class="kb-doc-meta"><div class="kb-doc-name" title="${esc(doc.name)}">${esc(doc.name)}</div><div class="kb-doc-sub"><span>${doc.size_kb} KB</span><span>·</span><span class="kb-chunk-badge">${doc.chunks} ${doc.chunks===1?'chunk':'chunks'}</span></div></div><button class="kb-del-btn" title="Delete document" type="button">✕</button>`;
+    item.querySelector('.kb-del-btn').onclick=()=>deleteDoc(doc.name);
+    list.appendChild(item);
+  });
+}
+async function deleteDoc(name){
+  if(!confirm(`Delete "${name}" from the knowledge base? This will re-index remaining documents.`))return;
+  const token=getAdminToken();
+  saveAdminToken(token);
+  const headers={};
+  if(token)headers['Authorization']='Bearer '+token;
+  try{
+    const r=await fetch('/documents/'+encodeURIComponent(name),{method:'DELETE',headers});
+    const res=await r.json();
+    if(!r.ok)throw new Error(res.error||'Failed to delete');
+    showKbAlert(res.message||`Deleted ${name}`);
+    await loadDocuments();
+  }catch(e){
+    showKbAlert(e.message,'error');
+  }
+}
+function clearSelectedFile(){
+  kbSelectedFile=null;
+  $('kb-file').value='';
+  $('kb-file-info').hidden=true;
+  $('kb-drop-icon').hidden=false;
+  $('kb-drop-text').hidden=false;
+  $('kb-upload-btn').disabled=true;
+}
+function setSelectedFile(file){
+  if(!file)return;
+  const ext='.'+file.name.split('.').pop().toLowerCase();
+  if(!['.pdf','.txt','.md'].includes(ext)){
+    showKbAlert("Only .pdf, .txt, and .md files are supported","error");
+    return;
+  }
+  if(file.size>50*1024*1024){
+    showKbAlert("File exceeds 50 MB limit","error");
+    return;
+  }
+  kbSelectedFile=file;
+  $('kb-file-name').textContent=`${file.name} (${Math.round(file.size/1024)} KB)`;
+  $('kb-file-info').hidden=false;
+  $('kb-drop-icon').hidden=true;
+  $('kb-drop-text').hidden=true;
+  $('kb-upload-btn').disabled=false;
+}
+async function uploadDoc(){
+  if(!kbSelectedFile)return;
+  if(kbSelectedFile.size>50*1024*1024){
+    showKbAlert("File exceeds 50 MB limit","error");
+    return;
+  }
+  const btn=$('kb-upload-btn');
+  const status=$('kb-upload-status');
+  btn.disabled=true;
+  status.hidden=false;
+  $('kb-status-text').textContent='Uploading & indexing (running OCR if scanned)...';
+  const formData=new FormData();
+  formData.append('file',kbSelectedFile);
+  const token=getAdminToken();
+  if(token){
+    formData.append('token',token);
+    saveAdminToken(token);
+  }
+  const headers={};
+  if(token)headers['Authorization']='Bearer '+token;
+  try{
+    const r=await fetch('/upload',{method:'POST',headers,body:formData});
+    const res=await r.json().catch(()=>({error:'Upload failed (HTTP '+r.status+')'}));
+    if(!r.ok)throw new Error(res.error||'Upload failed');
+    const ocrTag=res.ocr_used?' via OCR':'';
+    showKbAlert(res.message||`Indexed ${res.file}${ocrTag} (${res.chunks} total chunks) — ready to ask!`);
+    clearSelectedFile();
+    await loadDocuments();
+  }catch(e){
+    showKbAlert(e.message,'error');
+  }finally{
+    status.hidden=true;
+    btn.disabled=!kbSelectedFile;
+  }
+}
+const dropzone=$('kb-dropzone');
+dropzone.onclick=()=>$('kb-file').click();
+$('kb-file').onchange=e=>setSelectedFile(e.target.files[0]);
+$('kb-file-clear').onclick=e=>{e.stopPropagation();clearSelectedFile()};
+dropzone.ondragover=e=>{e.preventDefault();dropzone.classList.add('dragover')};
+dropzone.ondragleave=()=>dropzone.classList.remove('dragover');
+dropzone.ondrop=e=>{
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  if(e.dataTransfer.files&&e.dataTransfer.files[0])setSelectedFile(e.dataTransfer.files[0]);
+};
+$('kb-upload-btn').onclick=uploadDoc;
+$('kb-refresh').onclick=loadDocuments;
+const openKb=()=>{
+  $('kb-modal').hidden=false;
+  loadDocuments();
+  $('side').classList.remove('open');
+};
+const closeKb=()=>{
+  $('kb-modal').hidden=true;
+  clearSelectedFile();
+};
+$('open-kb').onclick=openKb;
+const sideKb=$('open-kb-side');
+if(sideKb)sideKb.onclick=openKb;
+$('kb-close').onclick=closeKb;
+$('kb-backdrop').onclick=closeKb;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('kb-modal').hidden)closeKb()});
+</script>
+</body>
+</html>

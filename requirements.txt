@@ -1,0 +1,9 @@
+flask>=3.0
+python-dotenv>=1.0
+pypdf>=4.0
+pypdfium2>=4.0
+rapidocr-onnxruntime>=1.2
+numpy>=1.26
+sentence-transformers>=3.0
+requests>=2.31
+anthropic>=0.40
